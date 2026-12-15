@@ -1,0 +1,380 @@
+PROGRAM 1
+=========
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+data = load_diabetes(as_frame=True)
+df = data.frame
+print("First five rows:")
+print(df.head())
+print("\nMissing values:")
+print(df.isnull().sum().sum())
+X = df.drop("target", axis=1)
+y = df["target"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("\nR2 Score:", round(r2_score(y_test, y_pred), 3))
+print("MAE:", round(mean_absolute_error(y_test, y_pred), 3))
+print("MSE:", round(mean_squared_error(y_test, y_pred), 3))
+print("RMSE:", round(mean_squared_error(y_test, y_pred) ** 0.5, 3))
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Values")
+plt.ylabel("Predicted Values")
+plt.title("Actual vs Predicted")
+plt.grid(True)
+plt.show()
+import joblib
+joblib.dump(model, "predictive_model.pkl")
+print("Model saved successfully.")
+
+PROGRAM 2
+=========
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+data = {
+    "Hours_Studied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "Scores": [12, 22, 33, 43, 52, 60, 69, 77, 88, 95]
+}
+df = pd.DataFrame(data)
+print(df)
+plt.scatter(df["Hours_Studied"], df["Scores"])
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Hours Studied vs Scores")
+plt.grid(True)
+plt.show()
+X = df[["Hours_Studied"]]
+y = df["Scores"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("\nR2 Score:", round(r2_score(y_test, y_pred), 2))
+print("MAE:", round(mean_absolute_error(y_test, y_pred), 2))
+print("MSE:", round(mean_squared_error(y_test, y_pred), 2))
+print("RMSE:", round(mean_squared_error(y_test, y_pred) ** 0.5, 2))
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, model.predict(X), color="red", label="Regression Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Linear Regression")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+PROGRAM 3
+=========
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+X = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dtype=float)
+y = np.array([15, 25, 35, 45, 50, 60, 70, 75, 85, 95], dtype=float)
+model = LinearRegression()
+model.fit(X.reshape(-1, 1), y)
+print("Scikit-learn slope:", round(model.coef_[0], 2))
+print("Scikit-learn intercept:", round(model.intercept_, 2))
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, model.predict(X.reshape(-1, 1)), color="red", label="Scikit-learn Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Linear Regression using Scikit-learn")
+plt.legend()
+plt.grid(True)
+plt.show()
+x_scaled = (X - X.mean()) / X.std()
+m = len(X)
+theta0 = 0.0
+theta1 = 0.0
+learning_rate = 0.01
+epochs = 1000
+for i in range(epochs):
+    y_pred = theta0 + theta1 * x_scaled
+    error = y_pred - y
+    d_theta0 = (1 / m) * np.sum(error)
+    d_theta1 = (1 / m) * np.sum(error * x_scaled)
+    theta0 = theta0 - learning_rate * d_theta0
+    theta1 = theta1 - learning_rate * d_theta1
+print("\nGradient Descent Intercept:", round(theta0, 2))
+print("Gradient Descent Slope (scaled X):", round(theta1, 2))
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, theta0 + theta1 * x_scaled, color="green",
+         label="Gradient Descent Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Gradient Descent from Scratch")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+PROGRAM 4
+=========
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+np.random.seed(42)
+area = np.linspace(500, 5000, 100)
+price = 15 + 0.03 * area + 0.000001 * area**2 + np.random.normal(0, 15, 100)
+df = pd.DataFrame({"Area_sqft": area, "Price_Lakhs": price})
+print(df.head())
+plt.scatter(df["Area_sqft"], df["Price_Lakhs"])
+plt.xlabel("Area (sqft)")
+plt.ylabel("Price (Lakhs)")
+plt.title("House Area vs Price")
+plt.grid(True)
+plt.show()
+X = df[["Area_sqft"]]
+y = df["Price_Lakhs"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+models = {
+    "Linear Regression": LinearRegression(),
+    "Polynomial Regression": make_pipeline(
+        PolynomialFeatures(degree=2), LinearRegression()
+    ),
+    "Ridge Regression": make_pipeline(StandardScaler(), Ridge(alpha=10)),
+    "Lasso Regression": make_pipeline(StandardScaler(), Lasso(alpha=1))
+}
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    prediction = model.predict(X_test)
+    print("\n", name)
+    print("R2:", round(r2_score(y_test, prediction), 3))
+    print("MAE:", round(mean_absolute_error(y_test, prediction), 3))
+    print("RMSE:", round(mean_squared_error(y_test, prediction) ** 0.5, 3))
+poly = models["Polynomial Regression"]
+poly.fit(X_train, y_train)
+sorted_index = np.argsort(X["Area_sqft"].values)
+plt.scatter(X["Area_sqft"], y, label="Actual Data")
+plt.plot(
+    X["Area_sqft"].values[sorted_index],
+    poly.predict(X.iloc[sorted_index]),
+    color="red",
+    label="Polynomial Regression"
+)
+plt.xlabel("Area (sqft)")
+plt.ylabel("Price (Lakhs)")
+plt.title("Polynomial Regression")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+PROGRAM 5
+=========
+
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import classification_report, confusion_matrix, roc_curve, auc
+from sklearn.metrics import accuracy_score, ConfusionMatrixDisplay
+data = load_breast_cancer()
+X = data.data
+y = data.target
+print("Dataset shape:", X.shape)
+print("Classes:", data.target_names)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)[:, 1]
+print("\nAccuracy:", round(accuracy_score(y_test, y_pred), 3))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=data.target_names))
+ConfusionMatrixDisplay.from_predictions(
+    y_test, y_pred, display_labels=data.target_names, cmap="Blues"
+)
+plt.title("Confusion Matrix")
+plt.show()
+fpr, tpr, thresholds = roc_curve(y_test, y_prob)
+roc_auc = auc(fpr, tpr)
+plt.plot(fpr, tpr, label="AUC = " + str(round(roc_auc, 3)))
+plt.plot([0, 1], [0, 1], linestyle="--")
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("ROC Curve")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+PROGRAM 6
+=========
+
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import accuracy_score, classification_report, ConfusionMatrixDisplay
+digits = load_digits()
+X = digits.data
+y = digits.target
+print("Features shape:", X.shape)
+print("Target shape:", y.shape)
+fig, axes = plt.subplots(2, 5, figsize=(10, 4))
+for ax, image, label in zip(axes.ravel(), digits.images[:10], y[:10]):
+    ax.imshow(image, cmap="gray")
+    ax.set_title("Digit: " + str(label))
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+model = make_pipeline(
+    StandardScaler(),
+    LogisticRegression(max_iter=3000, random_state=42)
+)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("\nAccuracy:", round(accuracy_score(y_test, y_pred) * 100, 2), "%")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+ConfusionMatrixDisplay.from_predictions(y_test, y_pred, cmap="Blues")
+plt.title("Digit Recognition Confusion Matrix")
+plt.show()
+fig, axes = plt.subplots(2, 5, figsize=(10, 4))
+for i, ax in enumerate(axes.ravel()):
+    ax.imshow(X_test[i].reshape(8, 8), cmap="gray")
+    ax.set_title("Actual: " + str(y_test[i]) + "\nPred: " + str(y_pred[i]))
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+
+PROGRAM 7
+=========
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report, ConfusionMatrixDisplay
+data = load_breast_cancer()
+X = pd.DataFrame(data.data, columns=data.feature_names)
+y = data.target
+print("First five rows:")
+print(X.head())
+print("\nDataset shape:", X.shape)
+print("\nMissing values:", X.isnull().sum().sum())
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+selector = SelectKBest(score_func=f_classif, k=10)
+X_train_selected = selector.fit_transform(X_train, y_train)
+X_test_selected = selector.transform(X_test)
+selected_features = X.columns[selector.get_support()]
+print("\nSelected Features:")
+print(list(selected_features))
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train_selected, y_train)
+y_pred = model.predict(X_test_selected)
+print("\nAccuracy:", round(accuracy_score(y_test, y_pred) * 100, 2), "%")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=data.target_names))
+ConfusionMatrixDisplay.from_predictions(
+    y_test, y_pred, display_labels=data.target_names, cmap="Blues"
+)
+plt.title("Random Forest Confusion Matrix")
+plt.show()
+importance = pd.Series(model.feature_importances_, index=selected_features)
+importance = importance.sort_values()
+importance.plot(kind="barh", figsize=(8, 5))
+plt.xlabel("Importance")
+plt.title("Selected Feature Importance")
+plt.tight_layout()
+plt.show()
+result = pd.DataFrame({
+    "Actual": y_test,
+    "Predicted": y_pred
+})
+print("\nFirst 10 Actual and Predicted Values:")
+print(result.head(10))
+
+PROGRAM 8
+=========
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+data = {
+    "Distance_km": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "Delivery_Time_min": [10, 18, 25, 33, 40, 48, 55, 63, 70, 78]
+}
+df = pd.DataFrame(data)
+print("Food Delivery Dataset:")
+print(df)
+plt.scatter(df["Distance_km"], df["Delivery_Time_min"])
+plt.xlabel("Distance (km)")
+plt.ylabel("Delivery Time (minutes)")
+plt.title("Distance vs Delivery Time")
+plt.grid(True)
+plt.show()
+X = df[["Distance_km"]]
+y = df["Delivery_Time_min"]
+model = LinearRegression()
+model.fit(X, y)
+slope = model.coef_[0]
+intercept = model.intercept_
+print("\nSlope:", round(slope, 2))
+print("Intercept:", round(intercept, 2))
+print("Regression Equation: Delivery Time =", round(slope, 2),
+      "* Distance +", round(intercept, 2))
+new_distances = pd.DataFrame({"Distance_km": [4.5, 7.5, 12]})
+predictions = model.predict(new_distances)
+print("\nPredicted Delivery Times:")
+for distance, time in zip(new_distances["Distance_km"], predictions):
+    print(distance, "km =", round(time, 2), "minutes")
+y_pred = model.predict(X)
+r2 = r2_score(y, y_pred)
+mae = mean_absolute_error(y, y_pred)
+mse = mean_squared_error(y, y_pred)
+rmse = mse ** 0.5
+print("\nModel Evaluation:")
+print("R2 Score:", round(r2, 4))
+print("MAE:", round(mae, 4))
+print("MSE:", round(mse, 4))
+print("RMSE:", round(rmse, 4))
+plt.scatter(X, y, color="blue", label="Actual Data")
+plt.plot(X, model.predict(X), color="red", label="Regression Line")
+plt.xlabel("Distance (km)")
+plt.ylabel("Delivery Time (minutes)")
+plt.title("Food Delivery Time Prediction")
+plt.legend()
+plt.grid(True)
+plt.show()
+plt.scatter(y, y_pred, color="green")
+plt.plot([y.min(), y.max()], [y.min(), y.max()], "r--")
+plt.xlabel("Actual Delivery Time")
+plt.ylabel("Predicted Delivery Time")
+plt.title("Actual vs Predicted Delivery Time")
+plt.grid(True)
+plt.show()
